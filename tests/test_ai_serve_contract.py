@@ -36,7 +36,7 @@ def _domain():
 def test_manifest_passes_the_gateways_check():
     m = _domain().ServiceManifest.from_dict(json.loads((HERE / "llama-serve.service.json").read_text()), HERE)
     assert m.id == "searxng" and m.bind == "127.0.0.1" and m.ui is False and not m.provides
-    assert m.port == 8888                       # ai-serve-search's default SEARXNG_URL
+    assert m.port == 8888                       # ai-serve-web's default SEARXNG_URL
     assert m.command == ("./run.sh",) and m.health_path == "/healthz"
 
 
