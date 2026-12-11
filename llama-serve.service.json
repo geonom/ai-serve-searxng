@@ -1,0 +1,16 @@
+{
+  "id": "searxng",
+  "name": "SearXNG",
+  "description": "A search engine of your own for the web search plugin: asks several search engines and merges their results. On this computer only; no account, no key.",
+  "command": ["./run.sh"],
+  "env": {"PORT": "{port}"},
+  "port": 8888,
+  "bind": "127.0.0.1",
+  "match": ["searx.webapp"],
+  "health_path": "/healthz",
+  "category": "tools",
+  "icon": "magnifier",
+  "identity": "none",
+  "maturity": "alpha",
+  "ui": false
+}

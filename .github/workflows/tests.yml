@@ -1,0 +1,39 @@
+# For every push, on Linux and an Apple Silicon Mac: the plugin's tests, then the real thing -- ./setup.sh installs
+# SearXNG as a person would, ./run.sh starts it, and one search must come back as JSON.
+name: tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      AI_SERVE_CORE: ${{ github.workspace }}/.ai-serve-core
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: geonom/ai-serve
+          path: .ai-serve-core
+      - uses: astral-sh/setup-uv@v10.3.2   # exact version: setup-uv publishes no floating major tags since v8
+      - name: unit tests
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -r requirements-dev.txt
+          .venv/bin/python -m pytest -q
+      - name: install SearXNG as a person would
+        run: time ./setup.sh
+      - name: start it and search once
+        run: |
+          ./run.sh > searxng.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8888/healthz && break; sleep 1; done
+          curl -fsS "http://127.0.0.1:8888/search?q=lighthouse&format=json" -o answer.json
+          python3 -c "import json; d=json.load(open('answer.json')); print(len(d['results']), 'results'); assert 'results' in d"
+      - name: SearXNG's log
+        if: always()
+        run: tail -50 searxng.log || true

@@ -1,0 +1,6 @@
+.venv/
+searxng/
+settings.yml
+__pycache__/
+.pytest_cache/
+.ai-serve-core/
