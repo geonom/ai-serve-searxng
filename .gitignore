@@ -4,3 +4,4 @@ settings.yml
 __pycache__/
 .pytest_cache/
 .ai-serve-core/
+.ai-serve-not-set-up
